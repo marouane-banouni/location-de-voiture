@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Réservation #{{ reservation.pk }} - AutoLoc{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-file-alt me-2"></i>Réservation #{{ reservation.pk }}</h1>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header" style="background: var(--primary); color:white;">
+                    <i class="fas fa-car me-2"></i>Véhicule
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            {% if reservation.voiture.image %}
+                            <img src="{{ reservation.voiture.image.url }}" class="img-fluid rounded" alt="{{ reservation.voiture }}">
+                            {% else %}
+                            <div class="car-placeholder rounded" style="height:120px;"><i class="fas fa-car fa-3x"></i></div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <h4 class="fw-bold">{{ reservation.voiture.marque }} {{ reservation.voiture.modele }}</h4>
+                            <p class="text-muted">Année {{ reservation.voiture.annee }} · {{ reservation.voiture.prix_jour }} MAD/jour</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header" style="background: var(--primary); color:white;">
+                    <i class="fas fa-calendar me-2"></i>Détails de la réservation
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4 text-center">
+                            <div class="fw-bold text-primary fs-5">{{ reservation.date_debut|date:"d/m/Y" }}</div>
+                            <div class="text-muted small">Date de début</div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="fw-bold text-primary fs-5">{{ reservation.nombre_jours }}</div>
+                            <div class="text-muted small">Jour(s)</div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="fw-bold text-primary fs-5">{{ reservation.date_fin|date:"d/m/Y" }}</div>
+                            <div class="text-muted small">Date de fin</div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span>Statut :</span>
+                        <span class="badge badge-{{ reservation.statut }} fs-6">{{ reservation.get_statut_display }}</span>
+                    </div>
+                    {% if reservation.notes %}
+                    <div class="mt-3">
+                        <strong>Notes :</strong>
+                        <p class="text-muted">{{ reservation.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if reservation.contrat %}
+            <div class="card">
+                <div class="card-header" style="background: var(--primary); color:white;">
+                    <i class="fas fa-file-contract me-2"></i>Contrat de location
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Statut du contrat :</span>
+                        <span class="badge badge-{{ reservation.contrat.statut }} fs-6">{{ reservation.contrat.get_statut_display }}</span>
+                    </div>
+                    {% if reservation.contrat.date_validation %}
+                    <div class="text-muted small">Validé le : {{ reservation.contrat.date_validation|date:"d/m/Y H:i" }}</div>
+                    {% endif %}
+                    {% if reservation.contrat.notes_admin %}
+                    <div class="mt-2"><strong>Notes admin :</strong> {{ reservation.contrat.notes_admin }}</div>
+                    {% endif %}
+                    <hr>
+                    <a href="{% url 'generer_contrat_pdf' reservation.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-file-pdf me-2"></i>Télécharger le contrat (PDF)
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sidebar-card text-center">
+                <h5 class="fw-bold mb-3">Récapitulatif</h5>
+                <div class="mb-2 text-muted small">{{ reservation.nombre_jours }} jour(s) × {{ reservation.voiture.prix_jour }} MAD</div>
+                <div class="fw-bold fs-2 text-success mb-3">{{ reservation.prix_total }} MAD</div>
+                <hr>
+                {% if reservation.paiement %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Payé le {{ reservation.paiement.date|date:"d/m/Y" }}<br>
+                    <small>Transaction: {{ reservation.paiement.transaction_id }}</small>
+                </div>
+                {% elif reservation.statut == 'en_attente' %}
+                <a href="{% url 'paiement' reservation.pk %}" class="btn btn-success w-100 mb-2">
+                    <i class="fas fa-credit-card me-2"></i>Procéder au paiement
+                </a>
+                {% endif %}
+                {% if reservation.statut in 'en_attente,confirme' %}
+                <a href="{% url 'annuler_reservation' reservation.pk %}" class="btn btn-outline-danger w-100 mt-2">
+                    <i class="fas fa-times me-2"></i>Annuler la réservation
+                </a>
+                {% endif %}
+                <a href="{% url 'mes_reservations' %}" class="btn btn-outline-primary w-100 mt-2">
+                    <i class="fas fa-arrow-left me-2"></i>Mes réservations
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

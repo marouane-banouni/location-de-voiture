@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Réserver - {{ voiture }} - AutoLoc{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-calendar-plus me-2"></i>Réservation</h1>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header" style="background: var(--primary); color:white;">
+                    <i class="fas fa-calendar me-2"></i>Choisissez vos dates
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" id="reservationForm">
+                        {% csrf_token %}
+                        {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                            <div class="text-danger small">{% for e in field.errors %}{{ e }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for e in form.non_field_errors %}{{ e }}{% endfor %}
+                        </div>
+                        {% endif %}
+                        <div id="prixCalcule" class="alert alert-info d-none">
+                            <i class="fas fa-calculator me-2"></i>
+                            Durée : <strong id="nbJours">0</strong> jour(s) — Total estimé : <strong id="totalPrix">0</strong> MAD
+                        </div>
+                        <div class="d-grid mt-3">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-calendar-check me-2"></i>Confirmer la réservation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="sidebar-card">
+                {% if voiture.image %}
+                <img src="{{ voiture.image.url }}" class="img-fluid rounded mb-3" alt="{{ voiture }}">
+                {% else %}
+                <div class="car-placeholder rounded mb-3" style="height:150px; font-size:4rem;"><i class="fas fa-car"></i></div>
+                {% endif %}
+                <h5 class="fw-bold">{{ voiture.marque }} {{ voiture.modele }}</h5>
+                <p class="text-muted small">
+                    <i class="fas fa-calendar me-1"></i>{{ voiture.annee }}
+                    {% if voiture.carburant %} · {{ voiture.get_carburant_display }}{% endif %}
+                    {% if voiture.places %} · {{ voiture.places }} places{% endif %}
+                </p>
+                <hr>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">Prix par jour</span>
+                    <span class="fw-bold fs-5 text-primary">{{ voiture.prix_jour }} MAD</span>
+                </div>
+                <hr>
+                <div class="text-muted small">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Le montant total sera calculé automatiquement selon les dates choisies.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const prixJour = {{ voiture.prix_jour }};
+const dateDebutInput = document.getElementById('id_date_debut');
+const dateFinInput = document.getElementById('id_date_fin');
+const prixDiv = document.getElementById('prixCalcule');
+const nbJoursEl = document.getElementById('nbJours');
+const totalPrixEl = document.getElementById('totalPrix');
+
+function calculer() {
+    const debut = new Date(dateDebutInput.value);
+    const fin = new Date(dateFinInput.value);
+    if (dateDebutInput.value && dateFinInput.value && fin > debut) {
+        const jours = Math.max(Math.ceil((fin - debut) / (1000*60*60*24)), 1);
+        const total = (jours * prixJour).toFixed(2);
+        nbJoursEl.textContent = jours;
+        totalPrixEl.textContent = total;
+        prixDiv.classList.remove('d-none');
+    } else {
+        prixDiv.classList.add('d-none');
+    }
+}
+
+dateDebutInput.addEventListener('change', calculer);
+dateFinInput.addEventListener('change', calculer);
+</script>
+{% endblock %}

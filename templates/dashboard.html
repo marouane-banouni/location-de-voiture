@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord Admin - AutoLoc{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-tachometer-alt me-2"></i>Tableau de bord</h1>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_voitures }}</div>
+                <div class="stat-label"><i class="fas fa-car me-1"></i>Total voitures</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card" style="border-color: #27ae60;">
+                <div class="stat-number" style="color:#27ae60;">{{ voitures_disponibles }}</div>
+                <div class="stat-label"><i class="fas fa-check-circle me-1"></i>Disponibles</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card" style="border-color: #e8b84b;">
+                <div class="stat-number" style="color:#e8b84b;">{{ reservations_en_attente }}</div>
+                <div class="stat-label"><i class="fas fa-clock me-1"></i>En attente</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card" style="border-color: #27ae60;">
+                <div class="stat-number text-success">{{ revenus_total }} MAD</div>
+                <div class="stat-label"><i class="fas fa-money-bill me-1"></i>Revenus totaux</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="stat-card" style="border-color: #3498db;">
+                <div class="stat-number" style="color:#3498db;">{{ total_reservations }}</div>
+                <div class="stat-label"><i class="fas fa-calendar me-1"></i>Réservations</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card" style="border-color: #2ecc71;">
+                <div class="stat-number" style="color:#2ecc71;">{{ reservations_confirmees }}</div>
+                <div class="stat-label"><i class="fas fa-check me-1"></i>Confirmées</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card" style="border-color: #9b59b6;">
+                <div class="stat-number" style="color:#9b59b6;">{{ total_clients }}</div>
+                <div class="stat-label"><i class="fas fa-users me-1"></i>Clients</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stat-card" style="border-color: #e74c3c;">
+                <div class="stat-number" style="color:#e74c3c;">{{ contrats_en_attente }}</div>
+                <div class="stat-label"><i class="fas fa-file me-1"></i>Contrats en attente</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold mb-3"><i class="fas fa-bolt me-2"></i>Actions rapides</h5>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="{% url 'admin_reservations' %}" class="btn btn-primary"><i class="fas fa-list me-1"></i>Gérer les réservations</a>
+                        <a href="{% url 'ajouter_voiture' %}" class="btn btn-success"><i class="fas fa-plus me-1"></i>Ajouter une voiture</a>
+                        <a href="{% url 'liste_voitures' %}" class="btn btn-outline-primary"><i class="fas fa-car me-1"></i>Voir le parc</a>
+                        <a href="/admin/" class="btn btn-secondary"><i class="fas fa-tools me-1"></i>Admin Django</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Reservations -->
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center" style="background:var(--primary); color:white;">
+                    <span><i class="fas fa-calendar-check me-2"></i>Réservations récentes</span>
+                    <a href="{% url 'admin_reservations' %}" class="btn btn-sm btn-warning">Voir tout</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead><tr><th>Client</th><th>Voiture</th><th>Dates</th><th>Statut</th></tr></thead>
+                            <tbody>
+                            {% for r in reservations_recentes %}
+                            <tr>
+                                <td>{{ r.utilisateur.get_full_name|default:r.utilisateur.username }}</td>
+                                <td>{{ r.voiture.marque }} {{ r.voiture.modele }}</td>
+                                <td class="small">{{ r.date_debut|date:"d/m/y" }} → {{ r.date_fin|date:"d/m/y" }}</td>
+                                <td><span class="badge badge-{{ r.statut }}">{{ r.get_statut_display }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">Aucune réservation</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Payments -->
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header" style="background:var(--primary); color:white;">
+                    <i class="fas fa-credit-card me-2"></i>Paiements récents
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead><tr><th>Client</th><th>Montant</th><th>Statut</th></tr></thead>
+                            <tbody>
+                            {% for p in paiements_recents %}
+                            <tr>
+                                <td class="small">{{ p.reservation.utilisateur.get_full_name|default:p.reservation.utilisateur.username }}</td>
+                                <td class="fw-bold text-success">{{ p.montant }} MAD</td>
+                                <td><span class="badge badge-{{ p.statut }}">{{ p.get_statut_display }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-3">Aucun paiement</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

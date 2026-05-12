@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer la voiture - AutoLoc{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la suppression
+                </div>
+                <div class="card-body text-center p-4">
+                    <i class="fas fa-car fa-3x text-danger mb-3"></i>
+                    <h5>Êtes-vous sûr de vouloir supprimer :</h5>
+                    <p class="fs-4 fw-bold text-primary">{{ voiture }}</p>
+                    <p class="text-muted">Cette action est irréversible.</p>
+                    <form method="post" class="d-flex gap-2 justify-content-center mt-3">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger px-4">
+                            <i class="fas fa-trash me-2"></i>Supprimer
+                        </button>
+                        <a href="{% url 'detail_voiture' voiture.pk %}" class="btn btn-outline-secondary px-4">Annuler</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,358 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AutoLoc Maroc{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <i class="fas fa-car-side me-2"></i>Auto<span>Loc</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home' %}"><i class="fas fa-home me-1"></i>Accueil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'liste_voitures' %}"><i class="fas fa-car me-1"></i>Nos Voitures</a>
+                </li>
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'mes_reservations' %}"><i class="fas fa-calendar-check me-1"></i>Mes Réservations</a>
+                </li>
+                {% endif %}
+                {% if user.is_staff %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-cog me-1"></i>Administration
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'dashboard_admin' %}"><i class="fas fa-tachometer-alt me-2"></i>Tableau de bord</a></li>
+                        <li><a class="dropdown-item" href="{% url 'admin_reservations' %}"><i class="fas fa-list me-2"></i>Réservations</a></li>
+                        <li><a class="dropdown-item" href="{% url 'ajouter_voiture' %}"><i class="fas fa-plus me-2"></i>Ajouter voiture</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/admin/"><i class="fas fa-tools me-2"></i>Admin Django</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-1"></i>{{ user.first_name|default:user.username }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'profil' %}"><i class="fas fa-user me-2"></i>Mon Profil</a></li>
+                        <li><a class="dropdown-item" href="{% url 'mes_reservations' %}"><i class="fas fa-history me-2"></i>Mes Réservations</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'login' %}"><i class="fas fa-sign-in-alt me-1"></i>Connexion</a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-warning ms-2" href="{% url 'inscription' %}">Inscription</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Messages -->
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {% if message.tags == 'error' %}<i class="fas fa-exclamation-circle me-2"></i>
+        {% elif message.tags == 'success' %}<i class="fas fa-check-circle me-2"></i>
+        {% elif message.tags == 'warning' %}<i class="fas fa-exclamation-triangle me-2"></i>
+        {% else %}<i class="fas fa-info-circle me-2"></i>{% endif %}
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Content -->
+{% block content %}{% endblock %}
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5><i class="fas fa-car-side me-2"></i>AutoLoc Maroc</h5>
+                <p class="small">Votre plateforme de location de voitures au Maroc. Service rapide, sécurisé et transparent.</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5>Liens rapides</h5>
+                <ul class="list-unstyled small">
+                    <li><a href="{% url 'liste_voitures' %}"><i class="fas fa-angle-right me-1"></i>Nos voitures</a></li>
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'mes_reservations' %}"><i class="fas fa-angle-right me-1"></i>Mes réservations</a></li>
+                    {% else %}
+                    <li><a href="{% url 'inscription' %}"><i class="fas fa-angle-right me-1"></i>Créer un compte</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5>Contact</h5>
+                <ul class="list-unstyled small">
+                    <li><i class="fas fa-phone me-2"></i>+212 5XX-XXXXXX</li>
+                    <li><i class="fas fa-envelope me-2"></i>contact@autoloc.ma</li>
+                    <li><i class="fas fa-map-marker-alt me-2"></i>Casablanca, Maroc</li>
+                </ul>
+            </div>
+        </div>
+        <hr style="border-color: rgba(255,255,255,0.1);">
+        <div class="text-center small py-2">
+            <p class="mb-0">&copy; 2025 AutoLoc Maroc — Marouane Banouni &amp; Yahya Benazzouz — EMSI 3ème IIR</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+
+<!-- ═══════════════ AI CHATBOT WIDGET ═══════════════ -->
+<style>
+  #chatbot-btn {
+    position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+    width: 60px; height: 60px; border-radius: 50%; border: none;
+    background: linear-gradient(135deg, #635bff, #9c89ff);
+    color: #fff; font-size: 1.5rem; cursor: pointer;
+    box-shadow: 0 8px 30px rgba(99,91,255,.5);
+    transition: transform .25s, box-shadow .25s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #chatbot-btn:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(99,91,255,.65); }
+  #chatbot-btn .notif-dot {
+    position: absolute; top: 4px; right: 4px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #ff4757; border: 2px solid #fff;
+    animation: pulse-dot 1.5s infinite;
+  }
+  @keyframes pulse-dot { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.3);opacity:.7} }
+
+  #chatbot-window {
+    position: fixed; bottom: 100px; right: 28px; z-index: 9998;
+    width: 360px; height: 520px;
+    background: #fff; border-radius: 20px;
+    box-shadow: 0 24px 80px rgba(10,37,64,.22);
+    display: none; flex-direction: column; overflow: hidden;
+    animation: slideUp .3s cubic-bezier(.4,0,.2,1);
+  }
+  #chatbot-window.open { display: flex; }
+  @keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  .chat-header {
+    background: linear-gradient(135deg, #0a2540, #635bff);
+    padding: 16px 18px; color: #fff;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .chat-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .chat-status { width: 8px; height: 8px; border-radius: 50%; background: #00e676; display: inline-block; margin-right: 5px; }
+  .chat-close {
+    margin-left: auto; background: rgba(255,255,255,.15);
+    border: none; color: #fff; width: 30px; height: 30px;
+    border-radius: 50%; cursor: pointer; font-size: .9rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  .chat-close:hover { background: rgba(255,255,255,.3); }
+
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    background: #f8f9ff;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: #d0d5e8; border-radius: 4px; }
+
+  .msg { max-width: 82%; border-radius: 14px; padding: 10px 14px; font-size: .88rem; line-height: 1.5; }
+  .msg.bot { background: #fff; color: #1a1a2e; align-self: flex-start; box-shadow: 0 2px 8px rgba(0,0,0,.07); border-bottom-left-radius: 4px; }
+  .msg.user { background: linear-gradient(135deg, #635bff, #9c89ff); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+  .typing-indicator { display: flex; gap: 5px; align-items: center; padding: 10px 14px; background: #fff; border-radius: 14px; border-bottom-left-radius: 4px; align-self: flex-start; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+  .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: #635bff; animation: typingBounce 1.2s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: .2s; }
+  .typing-dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes typingBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  .chat-input-row {
+    display: flex; gap: 8px; padding: 12px 14px;
+    border-top: 1px solid #e8ecf5; background: #fff;
+  }
+  #chatInput {
+    flex: 1; border: 1.5px solid #e0e6ef; border-radius: 12px;
+    padding: 10px 14px; font-size: .88rem; outline: none;
+    transition: border-color .2s;
+  }
+  #chatInput:focus { border-color: #635bff; }
+  #chatSend {
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: linear-gradient(135deg, #635bff, #9c89ff);
+    color: #fff; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    transition: transform .2s, opacity .2s; flex-shrink: 0;
+  }
+  #chatSend:hover { transform: scale(1.1); }
+  #chatSend:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .chat-suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; background: #f8f9ff; }
+  .suggestion-chip {
+    background: #fff; border: 1.5px solid #e0e6ef; border-radius: 20px;
+    padding: 5px 12px; font-size: .78rem; color: #635bff; cursor: pointer;
+    transition: all .2s; white-space: nowrap;
+  }
+  .suggestion-chip:hover { background: #635bff; color: #fff; border-color: #635bff; }
+</style>
+
+<!-- Chat Button -->
+<button id="chatbot-btn" onclick="toggleChat()" title="Assistant AutoLoc">
+  <i class="fas fa-robot" id="chatIconRobot"></i>
+  <i class="fas fa-times" id="chatIconClose" style="display:none;"></i>
+  <span class="notif-dot" id="notifDot"></span>
+</button>
+
+<!-- Chat Window -->
+<div id="chatbot-window">
+  <div class="chat-header">
+    <div class="chat-avatar"><i class="fas fa-robot"></i></div>
+    <div>
+      <div style="font-weight:700;font-size:.95rem;">Assistant AutoLoc</div>
+      <div style="font-size:.75rem;opacity:.85;"><span class="chat-status"></span>En ligne — IA Groq</div>
+    </div>
+    <button class="chat-close" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">👋 Bonjour ! Je suis l'assistant virtuel d'<strong>AutoLoc Maroc</strong>. Comment puis-je vous aider aujourd'hui ?</div>
+  </div>
+
+  <div class="chat-suggestions" id="chatSuggestions">
+    <span class="suggestion-chip" onclick="sendSuggestion(this)">🚗 Voitures disponibles</span>
+    <span class="suggestion-chip" onclick="sendSuggestion(this)">💳 Méthodes de paiement</span>
+    <span class="suggestion-chip" onclick="sendSuggestion(this)">📋 Conditions de location</span>
+    <span class="suggestion-chip" onclick="sendSuggestion(this)">📞 Contacter le support</span>
+  </div>
+
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Écrivez votre message..." maxlength="500">
+    <button id="chatSend" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script>
+  const chatMessages = document.getElementById('chatMessages');
+  const chatInput    = document.getElementById('chatInput');
+  const chatSend     = document.getElementById('chatSend');
+  let conversationHistory = [];
+  let isOpen = false;
+
+  function toggleChat() {
+    isOpen = !isOpen;
+    document.getElementById('chatbot-window').classList.toggle('open', isOpen);
+    document.getElementById('chatIconRobot').style.display = isOpen ? 'none' : 'block';
+    document.getElementById('chatIconClose').style.display = isOpen ? 'block' : 'none';
+    document.getElementById('notifDot').style.display = isOpen ? 'none' : 'block';
+    if (isOpen) { chatInput.focus(); scrollToBottom(); }
+  }
+
+  function scrollToBottom() {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function addMessage(text, role) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.innerHTML = text.replace(/\n/g, '<br>');
+    chatMessages.appendChild(div);
+    scrollToBottom();
+  }
+
+  function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'typing-indicator'; el.id = 'typingIndicator';
+    el.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+    chatMessages.appendChild(el);
+    scrollToBottom();
+    return el;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+  }
+
+  function sendSuggestion(chip) {
+    chatInput.value = chip.textContent.trim().replace(/^[^\s]+\s/, '');
+    document.getElementById('chatSuggestions').style.display = 'none';
+    sendMessage();
+  }
+
+  async function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    chatInput.value = '';
+    chatSend.disabled = true;
+    addMessage(text, 'user');
+    conversationHistory.push({ role: 'user', content: text });
+
+    const typing = showTyping();
+
+    try {
+      const res = await fetch('/chatbot/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: conversationHistory }),
+      });
+      const data = await res.json();
+      removeTyping();
+
+      if (data.reply) {
+        addMessage(data.reply, 'bot');
+        conversationHistory.push({ role: 'assistant', content: data.reply });
+      } else {
+        addMessage('❌ Désolé, une erreur est survenue. Veuillez réessayer.', 'bot');
+      }
+    } catch (err) {
+      removeTyping();
+      addMessage('❌ Impossible de contacter le serveur. Vérifiez votre connexion.', 'bot');
+    }
+
+    chatSend.disabled = false;
+    chatInput.focus();
+  }
+
+  chatInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+</script>
+</body>
+</html>

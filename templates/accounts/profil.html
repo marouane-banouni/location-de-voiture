@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Profil - AutoLoc{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-user-circle me-2"></i>Mon Profil</h1>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header" style="background: var(--primary); color:white;">
+                    <i class="fas fa-edit me-2"></i>Informations personnelles
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                            <div class="text-danger small">{% for e in field.errors %}{{ e }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-save me-2"></i>Sauvegarder
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header" style="background: var(--primary); color:white;">
+                    <i class="fas fa-history me-2"></i>Mes réservations
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr><th>Voiture</th><th>Dates</th><th>Montant</th><th>Statut</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                            {% for r in reservations %}
+                            <tr>
+                                <td class="fw-semibold">{{ r.voiture.marque }} {{ r.voiture.modele }}</td>
+                                <td class="small text-muted">{{ r.date_debut|date:"d/m/Y" }}<br>{{ r.date_fin|date:"d/m/Y" }}</td>
+                                <td class="fw-bold text-success">{{ r.prix_total }} MAD</td>
+                                <td><span class="badge badge-{{ r.statut }}">{{ r.get_statut_display }}</span></td>
+                                <td><a href="{% url 'detail_reservation' r.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">
+                                <i class="fas fa-calendar-times fa-2x mb-2 d-block"></i>
+                                Aucune réservation
+                            </td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

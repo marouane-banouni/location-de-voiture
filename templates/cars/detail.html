@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ voiture }} - AutoLoc{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'liste_voitures' %}">Voitures</a></li>
+                <li class="breadcrumb-item active">{{ voiture }}</li>
+            </ol>
+        </nav>
+        <h1>{{ voiture.marque }} {{ voiture.modele }}</h1>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Image -->
+            <div class="card mb-4">
+                {% if voiture.image %}
+                <img src="{{ voiture.image.url }}" class="card-img-top" style="max-height:400px; object-fit:cover;" alt="{{ voiture }}">
+                {% else %}
+                <div class="car-placeholder" style="height:300px; font-size:8rem;"><i class="fas fa-car"></i></div>
+                {% endif %}
+            </div>
+
+            <!-- Details -->
+            <div class="card">
+                <div class="card-header" style="background: var(--primary); color:white;">
+                    <i class="fas fa-info-circle me-2"></i>Caractéristiques
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3 text-center">
+                            <div class="fw-bold fs-5 text-primary">{{ voiture.annee }}</div>
+                            <div class="small text-muted">Année</div>
+                        </div>
+                        {% if voiture.carburant %}
+                        <div class="col-6 col-md-3 text-center">
+                            <div class="fw-bold fs-5 text-primary">{{ voiture.get_carburant_display }}</div>
+                            <div class="small text-muted">Carburant</div>
+                        </div>
+                        {% endif %}
+                        {% if voiture.transmission %}
+                        <div class="col-6 col-md-3 text-center">
+                            <div class="fw-bold fs-5 text-primary">{{ voiture.get_transmission_display }}</div>
+                            <div class="small text-muted">Transmission</div>
+                        </div>
+                        {% endif %}
+                        {% if voiture.places %}
+                        <div class="col-6 col-md-3 text-center">
+                            <div class="fw-bold fs-5 text-primary">{{ voiture.places }}</div>
+                            <div class="small text-muted">Places</div>
+                        </div>
+                        {% endif %}
+                        {% if voiture.couleur %}
+                        <div class="col-6 col-md-3 text-center">
+                            <div class="fw-bold fs-5 text-primary">{{ voiture.couleur }}</div>
+                            <div class="small text-muted">Couleur</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if voiture.description %}
+                    <hr>
+                    <h6 class="fw-bold">Description</h6>
+                    <p class="text-muted">{{ voiture.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="sidebar-card">
+                <div class="text-center mb-3">
+                    <span class="price-tag fs-3">{{ voiture.prix_jour }} MAD</span>
+                    <div class="text-muted small">par jour</div>
+                </div>
+                <div class="mb-3 text-center">
+                    {% if voiture.disponible %}
+                    <span class="badge badge-disponible fs-6 px-3 py-2"><i class="fas fa-check-circle me-1"></i>Disponible</span>
+                    {% else %}
+                    <span class="badge badge-indisponible fs-6 px-3 py-2"><i class="fas fa-times-circle me-1"></i>Non disponible</span>
+                    {% endif %}
+                </div>
+                <hr>
+                {% if voiture.disponible %}
+                    {% if user.is_authenticated %}
+                    <div class="d-grid">
+                        <a href="{% url 'creer_reservation' voiture.pk %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-calendar-plus me-2"></i>Réserver maintenant
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="text-center">
+                        <p class="text-muted small mb-3">Connectez-vous pour réserver</p>
+                        <a href="{% url 'login' %}?next={% url 'creer_reservation' voiture.pk %}" class="btn btn-primary w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i>Se connecter
+                        </a>
+                        <a href="{% url 'inscription' %}" class="btn btn-outline-primary w-100 mt-2">
+                            <i class="fas fa-user-plus me-2"></i>Créer un compte
+                        </a>
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="alert alert-warning text-center">
+                    <i class="fas fa-clock me-2"></i>Ce véhicule est actuellement en location.
+                </div>
+                {% endif %}
+
+                {% if user.is_staff %}
+                <hr>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'modifier_voiture' voiture.pk %}" class="btn btn-warning flex-fill btn-sm">
+                        <i class="fas fa-edit me-1"></i>Modifier
+                    </a>
+                    <a href="{% url 'supprimer_voiture' voiture.pk %}" class="btn btn-danger flex-fill btn-sm">
+                        <i class="fas fa-trash me-1"></i>Supprimer
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

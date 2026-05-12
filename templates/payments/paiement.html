@@ -1,0 +1,701 @@
+{% extends 'base.html' %}
+
+{% block title %}Paiement sécurisé - AutoLoc{% endblock %}
+
+{% block extra_css %}
+<style>
+  :root {
+    --stripe-purple: #635bff;
+    --stripe-dark: #0a2540;
+    --stripe-light: #f6f9fc;
+    --stripe-border: #e0e6ef;
+    --stripe-success: #00c853;
+    --stripe-error: #df1b41;
+  }
+
+  body {
+    background: var(--stripe-light);
+  }
+
+  .stripe-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a2540 0%, #1a3a5c 50%, #0d3069 100%);
+    padding: 40px 0 60px;
+  }
+
+  .stripe-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.82rem;
+    letter-spacing: .5px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(8px);
+  }
+
+  /* ── 3-D Card Preview ── */
+  .card-3d-scene {
+    perspective: 1000px;
+    height: 200px;
+    margin-bottom: 28px;
+  }
+
+  .card-3d {
+    width: 100%;
+    height: 200px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform .6s cubic-bezier(.4, 0, .2, 1);
+  }
+
+  .card-3d.is-flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    backface-visibility: hidden;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+  }
+
+  .card-front {
+    background: linear-gradient(135deg, #1a1f71 0%, #635bff 60%, #9c89ff 100%);
+    color: #fff;
+  }
+
+  .card-back {
+    background: linear-gradient(135deg, #2c2c54 0%, #474787 100%);
+    color: #fff;
+    transform: rotateY(180deg);
+  }
+
+  .card-chip {
+    width: 44px;
+    height: 33px;
+    background: linear-gradient(135deg, #f0d060, #c8a820);
+    border-radius: 6px;
+  }
+
+  .card-number-display {
+    font-family: 'Courier New', monospace;
+    font-size: 1.35rem;
+    letter-spacing: 3px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+  }
+
+  .card-name-display {
+    font-size: .85rem;
+    opacity: .8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .card-expiry-display {
+    font-size: .9rem;
+  }
+
+  .card-logo {
+    font-size: 1.6rem;
+    opacity: .9;
+  }
+
+  .cvv-strip {
+    background: #1a1a2e;
+    height: 44px;
+    margin: 24px -28px 16px;
+  }
+
+  .cvv-box {
+    background: #fff;
+    color: #333;
+    border-radius: 4px;
+    padding: 4px 14px;
+    font-family: monospace;
+    letter-spacing: 3px;
+    font-size: 1rem;
+    align-self: flex-end;
+    width: 80px;
+    text-align: center;
+  }
+
+  /* ── Panel ── */
+  .pay-panel {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 24px 80px rgba(10, 37, 64, .18);
+    overflow: hidden;
+  }
+
+  .pay-panel-header {
+    background: linear-gradient(135deg, #635bff, #9c89ff);
+    padding: 22px 28px;
+    color: #fff;
+  }
+
+  .pay-panel-body {
+    padding: 28px;
+  }
+
+  /* ── Inputs ── */
+  .field-wrap {
+    position: relative;
+    margin-bottom: 18px;
+  }
+
+  .field-wrap label {
+    display: block;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #4a5568;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+  }
+
+  .stripe-input {
+    width: 100%;
+    border: 1.5px solid var(--stripe-border);
+    border-radius: 10px;
+    padding: 13px 16px 13px 44px;
+    font-size: .97rem;
+    background: #fafbff;
+    transition: border-color .25s, box-shadow .25s;
+    outline: none;
+    color: #1a1a2e;
+  }
+
+  .stripe-input:focus {
+    border-color: var(--stripe-purple);
+    box-shadow: 0 0 0 3px rgba(99, 91, 255, .15);
+    background: #fff;
+  }
+
+  .stripe-input.is-valid {
+    border-color: var(--stripe-success);
+  }
+
+  .stripe-input.is-invalid {
+    border-color: var(--stripe-error);
+  }
+
+  .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a0aec0;
+    font-size: .95rem;
+    pointer-events: none;
+  }
+
+  .input-brand {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.4rem;
+  }
+
+  .field-error {
+    color: var(--stripe-error);
+    font-size: .78rem;
+    margin-top: 4px;
+    display: none;
+  }
+
+  .field-error.visible {
+    display: block;
+  }
+
+  /* ── Pay button ── */
+  .btn-pay {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #635bff, #9c89ff);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: .4px;
+  }
+
+  .btn-pay:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(99, 91, 255, .45);
+  }
+
+  .btn-pay:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .btn-pay:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+  }
+
+  .btn-pay .spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, .4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    margin: 0 auto;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ── Order summary ── */
+  .summary-card {
+    background: linear-gradient(135deg, #0a2540, #1a3a5c);
+    border-radius: 18px;
+    padding: 24px;
+    color: #fff;
+  }
+
+  .summary-car-img {
+    width: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+    height: 130px;
+    margin-bottom: 16px;
+  }
+
+  .summary-placeholder {
+    width: 100%;
+    height: 130px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: rgba(255, 255, 255, .4);
+    margin-bottom: 16px;
+  }
+
+  .summary-total {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #a78bfa;
+  }
+
+  /* ── Security badges ── */
+  .security-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+
+  .sec-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .75rem;
+    color: #718096;
+  }
+
+  .sec-badge i {
+    color: #635bff;
+  }
+
+  /* ── Card type icons ── */
+  .visa-icon {
+    color: #1a1f71;
+  }
+
+  .mc-icon {
+    color: #eb001b;
+  }
+
+  .amex-icon {
+    color: #007bc1;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stripe-wrapper">
+  <div class="container">
+    <div class="text-center">
+      <div class="stripe-badge">
+        <i class="fas fa-shield-alt"></i> Paiement 100% sécurisé — SSL/TLS
+      </div>
+    </div>
+
+    <div class="row justify-content-center g-4">
+      <!-- LEFT: Order Summary -->
+      <div class="col-lg-4 col-md-5">
+        <div class="summary-card">
+          {% if reservation.voiture.image %}
+          <img src="{{ reservation.voiture.image.url }}" class="summary-car-img" alt="{{ reservation.voiture }}">
+          {% else %}
+          <div class="summary-placeholder"><i class="fas fa-car"></i></div>
+          {% endif %}
+
+          <div class="fw-bold fs-5 mb-1">{{ reservation.voiture.marque }} {{ reservation.voiture.modele }}</div>
+          <div style="opacity:.75;font-size:.85rem;" class="mb-3">
+            <i class="fas fa-calendar-alt me-1"></i>
+            {{ reservation.date_debut|date:"d/m/Y" }} → {{ reservation.date_fin|date:"d/m/Y" }}
+          </div>
+
+          <hr style="border-color:rgba(255,255,255,.15);">
+
+          <div class="d-flex justify-content-between mb-1" style="font-size:.88rem;opacity:.8;">
+            <span>{{ reservation.nombre_jours }} jour(s) × {{ reservation.voiture.prix_jour }} MAD</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <span style="opacity:.8;">Total</span>
+            <span class="summary-total">{{ reservation.prix_total }} <small style="font-size:1rem;">MAD</small></span>
+          </div>
+        </div>
+
+        <!-- 3D Card Preview -->
+        <div class="card-3d-scene mt-4">
+          <div class="card-3d" id="card3d">
+            <div class="card-face card-front">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="card-chip"></div>
+                <span class="card-logo" id="cardLogo"><i class="fas fa-credit-card"></i></span>
+              </div>
+              <div class="card-number-display" id="cardNumberDisplay">•••• •••• •••• ••••</div>
+              <div class="d-flex justify-content-between align-items-end">
+                <div>
+                  <div style="font-size:.65rem;opacity:.65;margin-bottom:2px;">TITULAIRE</div>
+                  <div class="card-name-display" id="cardNameDisplay">Votre Nom</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:.65rem;opacity:.65;margin-bottom:2px;">EXPIRE</div>
+                  <div class="card-expiry-display" id="cardExpiryDisplay">MM/AA</div>
+                </div>
+              </div>
+            </div>
+            <div class="card-face card-back">
+              <div class="cvv-strip"></div>
+              <div class="d-flex flex-column" style="gap:6px;">
+                <div style="font-size:.65rem;opacity:.65;text-align:right;">CVV</div>
+                <div class="cvv-box" id="cardCvvDisplay">•••</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Payment Form -->
+      <div class="col-lg-5 col-md-7">
+        <div class="pay-panel">
+          <div class="pay-panel-header">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fas fa-lock fs-5"></i>
+              <div>
+                <div class="fw-bold">Paiement sécurisé</div>
+                <div style="font-size:.8rem;opacity:.8;">Vos données sont chiffrées et protégées</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pay-panel-body">
+            <form method="post" id="paymentForm" novalidate>
+              {% csrf_token %}
+              <input type="hidden" name="methode" value="carte">
+              <input type="hidden" name="card_number_raw" id="cardNumberRaw">
+
+              <!-- Card Number -->
+              <div class="field-wrap">
+                <label for="cardNumber">Numéro de carte</label>
+                <i class="fas fa-credit-card input-icon"></i>
+                <input type="text" id="cardNumber" name="card_number" class="stripe-input"
+                  placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="cc-number" inputmode="numeric">
+                <span class="input-brand" id="brandIcon"></span>
+                <div class="field-error" id="errCardNumber">Numéro de carte invalide </div>
+              </div>
+
+              <!-- Cardholder -->
+              <div class="field-wrap">
+                <label for="cardName">Nom du titulaire</label>
+                <i class="fas fa-user input-icon"></i>
+                <input type="text" id="cardName" name="card_name" class="stripe-input" placeholder="Ex: Mohamed Alaoui"
+                  autocomplete="cc-name">
+                <div class="field-error" id="errCardName">Veuillez saisir le nom du titulaire</div>
+              </div>
+
+              <!-- Expiry + CVV -->
+              <div class="row g-3">
+                <div class="col-6">
+                  <div class="field-wrap">
+                    <label for="cardExpiry">Date d'expiration</label>
+                    <i class="fas fa-calendar input-icon"></i>
+                    <input type="text" id="cardExpiry" name="card_expiry" class="stripe-input" placeholder="MM/AA"
+                      maxlength="5" autocomplete="cc-exp" inputmode="numeric">
+                    <div class="field-error" id="errCardExpiry">Carte expirée ou date invalide</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="field-wrap">
+                    <label for="cardCvv">CVV</label>
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="text" id="cardCvv" name="card_cvv" class="stripe-input" placeholder="123" maxlength="4"
+                      autocomplete="cc-csc" inputmode="numeric">
+                    <div class="field-error" id="errCardCvv">CVV invalide</div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-pay" id="btnPay">
+                <span id="btnText">
+                  <i class="fas fa-lock me-2"></i>Payer {{ reservation.prix_total }} MAD
+                </span>
+                <div class="spinner" id="btnSpinner"></div>
+              </button>
+            </form>
+
+            <div class="security-row">
+              <div class="sec-badge"><i class="fas fa-shield-alt"></i> SSL 256-bit</div>
+              <div class="sec-badge"><i class="fab fa-cc-visa"></i> Visa</div>
+              <div class="sec-badge"><i class="fab fa-cc-mastercard"></i> Mastercard</div>
+              <div class="sec-badge"><i class="fab fa-cc-amex"></i> Amex</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  /* ═══════════════════════════════════════════
+     Luhn Algorithm
+  ═══════════════════════════════════════════ */
+  function luhnCheck(num) {
+    const digits = num.replace(/\D/g, '');
+    if (digits.length < 13) return false;
+    let sum = 0;
+    let shouldDouble = false;
+    for (let i = digits.length - 1; i >= 0; i--) {
+      let d = parseInt(digits[i]);
+      if (shouldDouble) {
+        d *= 2;
+        if (d > 9) d -= 9;
+      }
+      sum += d;
+      shouldDouble = !shouldDouble;
+    }
+    return sum % 10 === 0;
+  }
+
+  /* ═══════════════════════════════════════════
+     Expiry Validation
+  ═══════════════════════════════════════════ */
+  function validateExpiry(val) {
+    const match = val.match(/^(\d{2})\/(\d{2})$/);
+    if (!match) return false;
+    const month = parseInt(match[1]);
+    const year = parseInt('20' + match[2]);
+    if (month < 1 || month > 12) return false;
+    const now = new Date();
+    const expDate = new Date(year, month, 0); // last day of expiry month
+    return expDate >= now;
+  }
+
+  /* ═══════════════════════════════════════════
+     Card Brand Detection
+  ═══════════════════════════════════════════ */
+  function detectBrand(num) {
+    const n = num.replace(/\D/g, '');
+    if (/^4/.test(n)) return 'visa';
+    if (/^5[1-5]/.test(n) || /^2[2-7]/.test(n)) return 'mc';
+    if (/^3[47]/.test(n)) return 'amex';
+    if (/^6/.test(n)) return 'discover';
+    return null;
+  }
+
+  function brandIcon(brand) {
+    const icons = {
+      visa: '<i class="fab fa-cc-visa" style="color:#1a1f71;"></i>',
+      mc: '<i class="fab fa-cc-mastercard" style="color:#eb001b;"></i>',
+      amex: '<i class="fab fa-cc-amex" style="color:#007bc1;"></i>',
+      discover: '<i class="fab fa-cc-discover" style="color:#ff6000;"></i>',
+    };
+    return icons[brand] || '';
+  }
+
+  function brandLogoDisplay(brand) {
+    const map = {
+      visa: '<i class="fab fa-cc-visa"></i>',
+      mc: '<i class="fab fa-cc-mastercard"></i>',
+      amex: '<i class="fab fa-cc-amex"></i>',
+      discover: '<i class="fab fa-cc-discover"></i>',
+    };
+    return map[brand] || '<i class="fas fa-credit-card"></i>';
+  }
+
+  /* ═══════════════════════════════════════════
+     DOM refs
+  ═══════════════════════════════════════════ */
+  const cardNumber = document.getElementById('cardNumber');
+  const cardName = document.getElementById('cardName');
+  const cardExpiry = document.getElementById('cardExpiry');
+  const cardCvv = document.getElementById('cardCvv');
+  const card3d = document.getElementById('card3d');
+  const brandIconEl = document.getElementById('brandIcon');
+
+  const cardNumberDisplay = document.getElementById('cardNumberDisplay');
+  const cardNameDisplay = document.getElementById('cardNameDisplay');
+  const cardExpiryDisplay = document.getElementById('cardExpiryDisplay');
+  const cardCvvDisplay = document.getElementById('cardCvvDisplay');
+  const cardLogoEl = document.getElementById('cardLogo');
+
+  /* ─── Card Number: format + live update ─── */
+  cardNumber.addEventListener('input', function () {
+    let raw = this.value.replace(/\D/g, '').slice(0, 16);
+    this.value = raw.match(/.{1,4}/g)?.join(' ') || raw;
+    document.getElementById('cardNumberRaw').value = raw;
+
+    // Display
+    const padded = (raw + '????????????????').slice(0, 16);
+    const groups = padded.match(/.{1,4}/g).map((g, i) =>
+      i < 2 ? g : g.replace(/\d/g, '•')
+    );
+    cardNumberDisplay.textContent = groups.join(' ');
+
+    // Brand
+    const brand = detectBrand(raw);
+    brandIconEl.innerHTML = brandIcon(brand);
+    cardLogoEl.innerHTML = brandLogoDisplay(brand);
+
+    // Validate
+    if (raw.length === 16) {
+      const ok = luhnCheck(raw);
+      this.classList.toggle('is-valid', ok);
+      this.classList.toggle('is-invalid', !ok);
+      showErr('errCardNumber', !ok);
+    } else {
+      this.classList.remove('is-valid', 'is-invalid');
+      showErr('errCardNumber', false);
+    }
+  });
+
+  /* ─── Cardholder ─── */
+  cardName.addEventListener('input', function () {
+    cardNameDisplay.textContent = this.value.toUpperCase() || 'Votre Nom';
+  });
+
+  /* ─── Expiry: auto-slash + validate ─── */
+  cardExpiry.addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '');
+    if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2, 4);
+    this.value = v;
+    cardExpiryDisplay.textContent = v || 'MM/AA';
+
+    if (v.length === 5) {
+      const ok = validateExpiry(v);
+      this.classList.toggle('is-valid', ok);
+      this.classList.toggle('is-invalid', !ok);
+      showErr('errCardExpiry', !ok);
+    } else {
+      this.classList.remove('is-valid', 'is-invalid');
+      showErr('errCardExpiry', false);
+    }
+  });
+
+  /* ─── CVV: flip card + update ─── */
+  cardCvv.addEventListener('focus', () => card3d.classList.add('is-flipped'));
+  cardCvv.addEventListener('blur', () => card3d.classList.remove('is-flipped'));
+  cardCvv.addEventListener('input', function () {
+    const v = this.value.replace(/\D/g, '');
+    this.value = v;
+    cardCvvDisplay.textContent = '•'.repeat(v.length) || '•••';
+    const ok = v.length >= 3;
+    this.classList.toggle('is-valid', ok);
+    this.classList.toggle('is-invalid', v.length > 0 && !ok);
+    showErr('errCardCvv', v.length > 0 && !ok);
+  });
+
+  /* ─── Helper ─── */
+  function showErr(id, show) {
+    document.getElementById(id).classList.toggle('visible', show);
+  }
+
+  /* ═══════════════════════════════════════════
+     Form Submit — Full Validation
+  ═══════════════════════════════════════════ */
+  document.getElementById('paymentForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const numRaw = cardNumber.value.replace(/\D/g, '');
+    const name = cardName.value.trim();
+    const expiry = cardExpiry.value.trim();
+    const cvv = cardCvv.value.trim();
+
+    let valid = true;
+
+    // Luhn
+    if (!luhnCheck(numRaw)) {
+      cardNumber.classList.add('is-invalid');
+      cardNumber.classList.remove('is-valid');
+      showErr('errCardNumber', true);
+      valid = false;
+    }
+
+    // Name
+    if (!name) {
+      cardName.classList.add('is-invalid');
+      showErr('errCardName', true);
+      valid = false;
+    } else {
+      cardName.classList.remove('is-invalid');
+      showErr('errCardName', false);
+    }
+
+    // Expiry
+    if (!validateExpiry(expiry)) {
+      cardExpiry.classList.add('is-invalid');
+      cardExpiry.classList.remove('is-valid');
+      showErr('errCardExpiry', true);
+      valid = false;
+    }
+
+    // CVV
+    if (cvv.length < 3) {
+      cardCvv.classList.add('is-invalid');
+      showErr('errCardCvv', true);
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    // Show spinner
+    const btn = document.getElementById('btnPay');
+    document.getElementById('btnText').style.display = 'none';
+    document.getElementById('btnSpinner').style.display = 'block';
+    btn.disabled = true;
+
+    this.submit();
+  });
+</script>
+{% endblock %}

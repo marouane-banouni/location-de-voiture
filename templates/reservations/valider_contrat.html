@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Valider le contrat #{{ reservation.pk }} - AutoLoc{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-file-contract me-2"></i>Validation du contrat</h1>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Réservation #{{ reservation.pk }}</h5>
+                    <div class="bg-light rounded p-3 mb-4">
+                        <div class="row g-2">
+                            <div class="col-6"><strong>Client :</strong> {{ reservation.utilisateur.get_full_name|default:reservation.utilisateur.username }}</div>
+                            <div class="col-6"><strong>Email :</strong> {{ reservation.utilisateur.email }}</div>
+                            <div class="col-6"><strong>Voiture :</strong> {{ reservation.voiture }}</div>
+                            <div class="col-6"><strong>Montant :</strong> {{ reservation.prix_total }} MAD</div>
+                            <div class="col-6"><strong>Début :</strong> {{ reservation.date_debut|date:"d/m/Y" }}</div>
+                            <div class="col-6"><strong>Fin :</strong> {{ reservation.date_fin|date:"d/m/Y" }}</div>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Notes (optionnel)</label>
+                            <textarea name="notes_admin" class="form-control" rows="3" placeholder="Notes pour le client..."></textarea>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <button type="submit" name="action" value="valider" class="btn btn-success btn-lg flex-fill">
+                                <i class="fas fa-check me-2"></i>Valider le contrat
+                            </button>
+                            <button type="submit" name="action" value="refuser" class="btn btn-danger btn-lg flex-fill">
+                                <i class="fas fa-times me-2"></i>Refuser
+                            </button>
+                        </div>
+                        <a href="{% url 'admin_reservations' %}" class="btn btn-outline-secondary w-100 mt-3">Annuler</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

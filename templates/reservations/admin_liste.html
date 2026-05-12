@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion des Réservations - AutoLoc{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1><i class="fas fa-list me-2"></i>Gestion des Réservations</h1>
+            <a href="{% url 'dashboard_admin' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-1"></i>Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Filter by status -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'admin_reservations' %}" class="btn {% if not statut %}btn-primary{% else %}btn-outline-primary{% endif %} btn-sm">Toutes</a>
+                <a href="?statut=en_attente" class="btn {% if statut == 'en_attente' %}btn-warning{% else %}btn-outline-warning{% endif %} btn-sm">En attente</a>
+                <a href="?statut=confirme" class="btn {% if statut == 'confirme' %}btn-success{% else %}btn-outline-success{% endif %} btn-sm">Confirmées</a>
+                <a href="?statut=annule" class="btn {% if statut == 'annule' %}btn-danger{% else %}btn-outline-danger{% endif %} btn-sm">Annulées</a>
+                <a href="?statut=termine" class="btn {% if statut == 'termine' %}btn-secondary{% else %}btn-outline-secondary{% endif %} btn-sm">Terminées</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Client</th><th>Voiture</th><th>Dates</th><th>Montant</th><th>Statut</th><th>Contrat</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for r in reservations %}
+                    <tr>
+                        <td class="text-muted">{{ r.pk }}</td>
+                        <td>
+                            <div class="fw-semibold">{{ r.utilisateur.get_full_name|default:r.utilisateur.username }}</div>
+                            <div class="text-muted small">{{ r.utilisateur.email }}</div>
+                        </td>
+                        <td>{{ r.voiture.marque }} {{ r.voiture.modele }}</td>
+                        <td class="small">
+                            {{ r.date_debut|date:"d/m/Y" }}<br>
+                            <i class="fas fa-arrow-down text-muted"></i><br>
+                            {{ r.date_fin|date:"d/m/Y" }}
+                        </td>
+                        <td class="fw-bold text-success">{{ r.prix_total }} MAD</td>
+                        <td><span class="badge badge-{{ r.statut }}">{{ r.get_statut_display }}</span></td>
+                        <td>
+                            {% if r.contrat %}
+                            <span class="badge badge-{{ r.contrat.statut }}">{{ r.contrat.get_statut_display }}</span>
+                            {% else %}
+                            <span class="text-muted small">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1 flex-nowrap">
+                                {% if r.contrat and r.contrat.statut == 'en_attente' %}
+                                <a href="{% url 'valider_contrat' r.pk %}" class="btn btn-primary btn-sm" title="Valider contrat">
+                                    <i class="fas fa-check"></i>
+                                </a>
+                                {% endif %}
+                                {% if r.statut == 'confirme' %}
+                                <a href="{% url 'terminer_location' r.pk %}" class="btn btn-secondary btn-sm" title="Terminer">
+                                    <i class="fas fa-flag-checkered"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">Aucune réservation trouvée.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
